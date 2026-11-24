@@ -422,30 +422,30 @@ A lazy import cannot use the `[...]` wildcard, because attaching every export re
 
 # Not exactly new but astral
 
-Not exactly new, but worth showing with `{baler}` and `{box}` together: three things that other languages made routine, now available for R modules.
+Not exactly new, just a few ideas you can use when writing `{box}`. Some of these are brought from other programming languages, and some are already existed in R. 
 
-## Writing native compiled code
+<!-- ## Writing native compiled code -->
 
-A module can ship compiled code, such as Rcpp. With `{baler}`, you declare it in `baler.toml`, and `baler install` builds and caches the compiled code automatically, with no manual steps:
+<!-- A module can ship compiled code, such as Rcpp. With `{baler}`, you declare it in `baler.toml`, and `baler install` builds and caches the compiled code automatically, with no manual steps: -->
 
-``` toml
-[compiled-code]
-# path = ["src/"]
-binary = true
-keep_source = true
+<!-- ``` toml -->
+<!-- [compiled-code] -->
+<!-- # path = ["src/"] -->
+<!-- binary = true -->
+<!-- keep_source = true -->
 
-[compiled-code.build-deps]
-Rcpp = ">=1.1.0"
-RcppEigen = "*"
-RcppParallel = ">=6.0.0"
-BH = "*"
-```
+<!-- [compiled-code.build-deps] -->
+<!-- Rcpp = ">=1.1.0" -->
+<!-- RcppEigen = "*" -->
+<!-- RcppParallel = ">=6.0.0" -->
+<!-- BH = "*" -->
+<!-- ``` -->
 
-`build-deps` lists the packages needed to compile the code. Since the build is cached, users do not recompile on every install. As with any Rcpp code, a compiler toolchain is still needed on the machine that builds it (Rtools on Windows).
+<!-- `build-deps` lists the packages needed to compile the code. Since the build is cached, users do not recompile on every install. As with any Rcpp code, a compiler toolchain is still needed on the machine that builds it (Rtools on Windows). -->
 
-## The `if __name__ == '__main__'` idiom synonym
+## The `if __name__ == '__main__'`
 
-In Python, this idiom lets a file act as both an importable module and a runnable script. Save the following code below as `run.py`: 
+In Python, this is idiom lets a file act as both an importable module and a runnable script. Save the following code below as `run.py`: 
 
 ``` python
 from utils import clean
@@ -475,19 +475,22 @@ Run it with `Rscript path/to/run.r` and `main()` executes. Import it from anothe
 
 ## Testing modules
 
-It doesn't matter what R packages you used, you are free to write unit tests for modules. The most popular one is the `{testthat}`. A test file imports the module under test with `box::use()`, then calls its functions like any other code. Suppose the project looks like this:
+It doesn't matter what R packages you used, you are free to write unit tests for modules. The most popular one is the `{testthat}`. A test file imports the module under test with `box::use()`, then calls its functions like any other code. Suppose the project is another package that looks like this:
 
 ```
-my_project/
-├── R/
+package-proj/
+├── pkg/
 │   ├── __init__.r
 │   └── stats_utils.r
 └── tests/
     ├── __init__.r
+    ├── helper-import.r
     └── test-stats_utils.r
 ```
 
-Our example module under test, `R/stats_utils.r`, exports a coefficient of variation. A module only sees base R by default, so `sd()` has to be imported from `{stats}`:
+The `helper-import.r` here is not exactly necessary, this file only contains the imports from `../pkg`, but its filename has `helper` prefix in it, which according to the `{testthat}` [documentation](https://testthat.r-lib.org/articles/special-files.html#helper-files), all files with `helper` are sourced throughout `tests/`. In other words, you don't have to declare an import for all the `test-` files one-by-one. 
+
+Our example module under test, `pkg/stats_utils.r`, exports a coefficient of variation. A module only sees base R by default, so `sd()` has to be imported from `{stats}`. Here's the following code: 
 
 ``` r
 box::use(
@@ -519,9 +522,9 @@ if (is.null(box::name())) {
 }
 ```
 
-at the bottom of `R/stats_utils.r`, so that when you execute this module by running `Rscript ./R/stats_utils.r`, all the tests will be run at once. 
+at the bottom of `pkg/stats_utils.r`, so that when you execute this module by running `Rscript pkg/stats_utils.r`, all the tests will be run at once. 
 
-The test file, `tests/test-stats_utils.r`, imports that module:
+And here's `tests/test-stats_utils.r`, which imports that module:
 
 ``` r
 box::use(
@@ -545,13 +548,19 @@ test_that("cv is working for all numeric data but not working for non-numeric da
 })
 ```
 
-The path `../R/stats_utils` is relative to the test file, not to your working directory, so the test runs the same from anywhere. As what said above, the execution of the tests is via loading the `tests/` module, or by running `Rscript ./R/stats_utils.r` in case that the idiom exists, but the another alternative way where you only want to execute this test file. Here's the following code you need to place at the bottom of `R/stats_utils.r` script:
+The path `../pkg/stats_utils` is relative to the test file, not to your working directory, so the test runs the same from anywhere. As what said above, the execution of the tests is via loading the `tests/` module, or by running `Rscript ./pkg/stats_utils.r` in case that the idiom exists, but the another alternative way where you only want to execute this test file. Here's the following code you need to place at the bottom of `pkg/stats_utils.r` script:
 
 ``` r
 if (is.null(box::name())) {
     testthat::test_file("tests/test-stats_utils.r")
 }
 ```
+
+# New VS Code extension for {box} users
+
+Right now, most IDEs don't have support for exposing the imports/attachments in `box::use()`, which would be astounding for increasing the productivity. Using `box::use()` without knowing what's inside the name you wanted to attach sucks at interactive analysis, and `library(pkg)` doesn't help either since it is just an equivalent to `box::use(pkg[...])`. This extension is called [{boxpletion}](https://github.com/baler-dev/boxpletion), where all the names you wanted to import or attach by `[]` are exposed *without* executing the code. 
+
+![](attach-names.gif)
 
 # References {.unnumbered}
 

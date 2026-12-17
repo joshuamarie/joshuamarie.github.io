@@ -1,5 +1,5 @@
 ---
-title: "Movements for writing {box} modules in 2026"
+title: "Movements for writing {box} modules in 2027"
 subtitle: "With the following new behooveful features"
 description: "Packaging and lazy imports for {box} modules."
 author: "Joshua Marie"

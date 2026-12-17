@@ -42,7 +42,7 @@ engine: knitr
 
 R keeps growing, and its ecosystem is a big part of why. A talented community keeps writing R code that improves the language for everyone else, and the primary way to ship and reuse these R codes is through the native R packages. Reusable code can be organized in a few ways, and I'll be honest: I am biased to say that I am not fond of the native R options. In fact, I even ranked the [ways to import R packages](https://joshuamarie.com/posts/06-load-pkg/) in an earlier post, with the native functionalities at the bottom of the list.
 
-First of, native R's `library()`, which it attaches a package's exported names to the search path. That is to say, it *is not* the same as importing the package them into a local scope, it attaches but still not within the scope. The attached `package:dplyr` environment sits right *after* the global environment, so the codes anywhere in your session sees those names. The problem is that this causes [namespace collisions and conflicts]{.underline}, which in an example scenario where you are attaching `{dplyr}`, the attachment then masks `filter()` and `lag()` from `{stats}`. And you also [cannot confine an attach to a function]{.underline}. Take this example:
+First of, native R's `library()`, which it attaches a package's exported names to the search path. That is to say, it *is not* the same as importing the package them into a local scope, it attaches but still not within the scope. The attached `package:dplyr` environment sits right *after* the global environment, so the codes anywhere in your session sees those names. The problem is that this causes [namespace collisions and conflicts]{.underline}, which in an example scenario where you are attaching `{dplyr}`, the attachment then masks `filter()` and `lag()` from `{stats}` (you can resolve the conflict with `{conficted}` but it only serves as a band-aid solution, and does not make the imports more modular). And you also [cannot confine an attach to a function]{.underline}. Take this example:
 
 ``` r
 cv_data = function(data, ...) {
@@ -70,11 +70,39 @@ cv_data = function(data, ...) {
 }
 ```
 
-So, the following code works when you run an instance of `iris |> cv_data(everything())` for example, however, it also leaves `{dplyr}` and `{tidyr}` attached for the remainder of the session, causing the imports to leak out of the function. Although it avoids the attach, the native `::` operator (e.g. `dplyr::select()`) becomes noisy in most codebases and pipelines and offers no better option for selective import or aliasing. Well, you could assign it to a variable, like `keep_when = dplyr::filter`, but that would still be messy and time-consuming. Then, in the past, I discovered `{import}`, and then eventually `{box}`, which can lessen those drawbacks. I ultimately decided on `{box}` since it performs increasingly well for my tasks, and you do `box::use(dplyr[select, group_by, keep_when = filter])` to lessen those drawbacks.
+So, the following code works when you run an instance of `iris |> cv_data(everything())` for example, however, it also leaves `{dplyr}` and `{tidyr}` attached for the remainder of the session, causing the imports to leak out of the function. Although it avoids the attach, the native `::` operator (e.g. `dplyr::select()`) becomes noisy in most codebases and pipelines and offers no better option for selective import or aliasing. Well, you could assign it to a variable, like `keep_when = dplyr::filter`, but that would still be messy and time-consuming. Then, in the past, I discovered `{import}`, and then eventually `{box}`, which can lessen those drawbacks. I ultimately decided on `{box}` since it performs increasingly well for my tasks, and you do `box::use(dplyr[select, group_by, keep_when = filter])` to lessen those drawbacks. 
+
+From above, you can rewrite it where the attachments use `box::use()`. For example, instead of `library(dplyr)`, you can just write it out as `box::use(dplyr[...])`, but more recommendable if you only attach the few names only, instead of attaching everything with wildcard imports. The fully refactored code is as follows: 
+
+``` r
+cv_data = function(data, ...) {
+    box::use(
+        dplyr[select, group_by, summarise], 
+        tidyr[long = pivot_longer], 
+        tidyselect[where, everything]
+    )
+
+    data |>
+        select(...) |>
+        select(where(is.numeric)) |>
+        long(
+            cols = everything(),
+            names_to = "var",
+            values_to = "val"
+        ) |>
+        # group_by(var) |>
+        summarise(
+            .by = var,
+            m = mean(val, na.rm = TRUE),
+            sd = sd(val, na.rm = TRUE),
+            cv = (sd / m) * 100
+        )
+}
+```
 
 How about working with local R codes? Then there is `source()` for the purpose of reusability. By default, i.e. `local = FALSE`, it evaluates in the global environment. With `local = TRUE` it evaluates in the calling environment instead, but you still get no namespace, no explicit import list, and no way to tell where a name came from. There are plenty of shortcomings of this function, but you see my problem here? 
 
-Neither `library()` nor `source()` makes R modular, and you have to use the native R packages to do the job but lacks flavor in my opinion (see more in the list below). Actually speaking, there are so many shortcomings from this function but my primary gripe is it has too many parameters — `r length(formals(source))` to be exact — and there's no way I can remember all of them at once. I have to reach out its documentation through `?source` but it's not an ergonomic thing. 
+Neither `library()` nor `source()` makes R modular, and you have to use the native R packages to do the job but lacks flavor in my opinion (see more in the list below). Actually speaking, there are so many shortcomings from this function but my primary gripe is it has too many parameters — `r length(formals(source))` to be exact — and there's no way I can remember all of them at once. I have to reach out its documentation through `?source` but it's not that ergonomic thing. 
 
 Second, little in native R is ergonomic for writing and organizing code. After years of experience using R, but its package system, I have been observing its flaws and shortcomings and here's my list:
 
@@ -98,7 +126,7 @@ Second, little in native R is ergonomic for writing and organizing code. After y
 
 # "Futuristic" Features
 
-I have been using to `{box}` lately, because I want and sought a better way to write, organize, and reuse R code, and I have wanted it for years. In fact, I bestow some little, if not plenty, contributions to this package. Over a year now (before I wrote this blog), I — though we started as a team, I am the only one left just for now — embarked a project called `{carrier}`, which is written in Rust with a thin CLI wrapper, to package and distribute `{box}` modules, then migrated into `{baler}` later on. There is no formal name for these packages, so I call them `box-bale` modules for now. I am biased, but I recommend writing packages this way. 
+I have been using to `{box}` lately, because I want and sought a better way to write, organize, and reuse R code, and I have wanted it for years. In fact, I bestow some little, if not plenty, contributions to this package. Over a year now (before I wrote this blog), I — though we started as a team, I am the only one left just for now — embarked a project called [carrier](https://github.com/joshuamarie/carrier), which is written in Rust with a thin CLI wrapper, to package and distribute `{box}` modules, then migrated into `{baler}` later on. There is no formal name for these packages, so I call them `box-bale` modules for now. I am biased, but I recommend writing packages this way. 
 
 ::: {.callout-tip title="In a nutshell"}
 I won't list every reason here (the [official documentation](https://baler-dev.github.io/baler/) does), but in a nutshell, its packages resemble Python's packaging system, and its logic and interface, it takes versioning seriously, and you can lock the dependency structure of `box-bale` modules.
@@ -268,7 +296,7 @@ Assuming you are on the existing directory, run one of the following:
 
 ## Declaring dependencies
 
-`baler.toml`, under `[dependencies]` and `[dependencies.baler]` blocks, is where R packages and external `box-bale` modules, respectively. Version constraints use the same style you would see in Python packages or Rust's Cargo.
+You cannot make a package out of it without 1 required metadata file: `baler.toml`. Under `[dependencies]` and `[dependencies.baler]` blocks from this file, declare the external R packages and external `box-bale` modules, respectively. Version constraints use the same style you would see in Python packages or Rust's Cargo.
 
 ``` toml
 [dependencies]
@@ -322,7 +350,7 @@ box::use(
 
 ## Locking dependencies
 
-Like `pip freeze` or `uv lock`, `{baler}` can record the exact resolved dependency tree in `baler.lock`. Locking is opt-in by presence: if `baler.lock` exists, the installation will look up here, otherwise `baler.toml` is used as the basis. Record the dependency tree by running one of the following from the module directory:
+Like `pip freeze` or `uv lock`, `{baler}` can record the exact resolved dependency tree in `baler.lock`. Locking is opt-in by presence, so if `baler.lock` exists, the installation will look up here, otherwise `baler.toml` is used as the basis. Record the dependency tree by running one of the following from the module directory:
 
 ``` bash
 baler lock                      # The directory defaults to `.`
@@ -340,15 +368,17 @@ Use `lazy()` and take the declared import inside of it to make it lazy, or other
 
 ``` r
 box::use(
-    lazy(dplyr),
+    lazy(dplyr), 
+    lazy(./mod/a), 
     tidyr
 )
 ```
 
-Here, `dplyr` is only loaded when something from it is first accessed, while `tidyr` is loaded immediately. This is the same idea as the `lazy` soft keyword from [PEP 810](https://peps.python.org/pep-0810/), which Python 3.15 now ships:
+Here, the package `dplyr` and a local module `a` are only loaded when something from it is first accessed, while `tidyr` is loaded immediately. This is the same idea as the `lazy` soft keyword from [PEP 810](https://peps.python.org/pep-0810/), which Python 3.15 now ships. 
 
 ``` python
 lazy import json
+lazy from numpy import random
 import os
 ```
 
@@ -378,15 +408,17 @@ box::use(
 
 message("[main] imports declared")
 print(heavy$double(21))
+print(heavy$double(19))
 message("[main] done")
 ```
 
 Running `Rscript main.r` then prints:
 
-```
+``` 
 [main] imports declared
 [heavy] module is loading
 [1] 42
+[1] 38
 [main] done
 ```
 
@@ -441,13 +473,14 @@ Not exactly new, just a few ideas you can use when writing `{box}`. Some of thes
 <!-- RcppEigen = "*" -->
 <!-- RcppParallel = ">=6.0.0" -->
 <!-- BH = "*" -->
+<!--  -->
 <!-- ``` -->
 
 <!-- `build-deps` lists the packages needed to compile the code. Since the build is cached, users do not recompile on every install. As with any Rcpp code, a compiler toolchain is still needed on the machine that builds it (Rtools on Windows). -->
 
 ## The `if __name__ == '__main__'`
 
-In Python, this is idiom lets a file act as both an importable module and a runnable script. Save the following code below as `run.py`: 
+In Python, this is one of the few idiom, which lets a file act as both an importable module and a runnable script. Save the following code below as `run.py`: 
 
 ``` python
 from utils import clean
@@ -459,7 +492,7 @@ if __name__ == "__main__":
     main()
 ```
 
-`{box}` has an equivalent. It uses `box::name()` and returns `NULL` rather than `'__main__'` when a file runs as a script, and the module name when it is imported (save this as `run.r`: 
+`{box}` has an equivalent, so you can do something like that in R. It uses `box::name()` and returns `NULL` rather than `'__main__'` when a file runs as a script, and the module name when it is imported (save this as `run.r`): 
 
 ``` r
 box::use(./utils[clean])

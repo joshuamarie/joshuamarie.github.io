@@ -108,7 +108,7 @@ Second, little in native R is ergonomic for writing and organizing code. After y
 
 1.  Its native package system do not support true hierarchical and nested codes, that's why you won't see submodules and such in traditional R packages (`{polars}` is odd as it uses a different but "mystical" approach to store the main public APIs in a `pl` environment). The source container is the flat `R/` directory, an awkward constraint *(Disclaimer: in my opinion)* when you come from Python, where folders and scripts map directly onto nestable packages and modules.
 
-2.  They need finite boilerplates, namely the use `DESCRIPTION`, `NAMESPACE`, and other plenty of structures, mostly in a formal package structure, and they have to be used even for a small reusable unit. Although `{usethis}` and `{roxygen2}` exists to help you most of it, thus this is not a huge deal, they only serve as a band aid solution and still won't remove most of the friction.  
+2.  They need few to plenty finite boilerplates, namely the use `DESCRIPTION`, `NAMESPACE`, and other plenty of structures, mostly in a formal package structure, and they have to be used even for a small reusable unit. Although `{usethis}` and `{roxygen2}` exists to help you most of it, thus this is not a huge deal, they only serve as a band aid solution and still won't remove most of the friction.  
 
     ::: {.callout-tip title="In the new {baler}"}
 
@@ -129,16 +129,16 @@ Second, little in native R is ergonomic for writing and organizing code. After y
 I have been using to `{box}` lately, because I want and sought a better way to write, organize, and reuse R code, and I have wanted it for years. In fact, I bestow some little, if not plenty, contributions to this package. Over a year now (before I wrote this blog), I — though we started as a team, I am the only one left just for now — embarked a project called [carrier](https://github.com/joshuamarie/carrier), which is written in Rust with a thin CLI wrapper, to package and distribute `{box}` modules, then migrated into `{baler}` later on. There is no formal name for these packages, so I call them `box-bale` modules for now. I am biased, but I recommend writing packages this way. 
 
 ::: {.callout-tip title="In a nutshell"}
-I won't list every reason here (the [official documentation](https://baler-dev.github.io/baler/) does), but in a nutshell, its packages resemble Python's packaging system, and its logic and interface, it takes versioning seriously, and you can lock the dependency structure of `box-bale` modules.
+I won't list every reason here (the [official documentation](https://baler-dev.github.io/baler/) does), but in a nutshell, you are writing a package out of `{box}` modules, resembling Python's packaging system, and its logic and interface, it takes versioning seriously, and you can lock the dependency structure of `box-bale` modules.
 :::
 
-`{baler}` is made to give `{box}` modules a chance to be a package, the way Python packages are, and I also contributed to `{box}` itself a bit. There, I proposed lazy imports through a `lazy()` call and plug the declared import within it. The idea comes from [PEP 810](https://peps.python.org/pep-0810/), which shipped in Python 3.15 in October 2026 with the `lazy` soft keyword. Since `box::use()` is an ordinary R function call, a keyword is not an option, so `lazy()` function call is the R adaptation. This is gonna be discussed later.
+`{baler}` is made to give `{box}` modules a chance to be a package, the way Python packages are. I also contributed to `{box}` itself a few, if not a lot. There, I proposed lazy imports through a `lazy()` call and plug the declared import within it. The idea comes from [PEP 810](https://peps.python.org/pep-0810/), which shipped in Python 3.15 in October 2026 with the `lazy` soft keyword. Since `box::use()` is an ordinary R function call, a keyword is not an option, so `lazy()` function call is the R adaptation. This is gonna be discussed later.
 
 These new features in `{box}` are not just something I want. They are necessary for me!
 
 ![](spongebob-meme-i-need-it.gif){fig-alt="SpongeBob meme: I need it"}
 
-To get started, simply install `{baler}` binary by getting details [here](https://baler-dev.github.io/baler/installation.html) and install `{box}` by running `baler box install` command. 
+To get started, simply install `{baler}` binary by getting details [here](https://baler-dev.github.io/baler/installation.html) and install `{box}` by running `baler box install` command (try flag it with `--force` to dismiss the existing installed `{box}` package). 
 
 # Making packages out of them
 
@@ -292,7 +292,7 @@ Assuming you are on the existing directory, run one of the following:
     baler init --src <directory-name>
     ```
 
-`baler init` always writes the metadata file, `baler.toml`, which is similar to `DESCRIPTION` in a CRAN-style R package.
+`baler init` always writes the metadata file, `baler.toml`, which is similar to `DESCRIPTION` in a CRAN-style R package, and then the example boilerplate codes in the source, which you can replace or remove them.
 
 ## Declaring dependencies
 

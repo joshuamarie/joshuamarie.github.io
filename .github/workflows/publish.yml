@@ -52,7 +52,7 @@ jobs:
         run: curl -LsSf https://github.com/baler-dev/baler/releases/download/v0.4.0/baler-installer.sh | bash
 
       - name: Install {box} from {baler}
-        run: baler box install
+        run: baler box install --force
 
       - name: Install R packages
         run: Rscript .github/scripts/setup-r-libs.R

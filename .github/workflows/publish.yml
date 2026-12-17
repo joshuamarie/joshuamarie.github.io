@@ -47,6 +47,12 @@ jobs:
         with:
           path: ${{ env.R_LIBS_USER }}
           key: r-${{ runner.os }}-4.5.1-${{ hashFiles('renv.lock') }}
+      
+      - name: Install {baler}
+        run: curl -LsSf https://github.com/baler-dev/baler/releases/download/v0.4.0/baler-installer.sh | bash
+
+      - name: Install {box} from {baler}
+        run: baker box install
 
       - name: Install R packages
         run: Rscript .github/scripts/setup-r-libs.R

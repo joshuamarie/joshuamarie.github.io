@@ -49,7 +49,7 @@ cv_data = function(data, ...) {
     library(dplyr)
     library(tidyr)
     library(tidyselect)
-    # library(tidyverse) if you are self-loathing
+    # library(tidyverse) -> the otherwise
 
     data |>
         select(...) |>

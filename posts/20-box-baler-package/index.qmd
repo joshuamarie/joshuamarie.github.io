@@ -132,13 +132,7 @@ I have been using to `{box}` lately, because I want and sought a better way to w
 I won't list every reason here (the [official documentation](https://baler-dev.github.io/baler/) does), but in a nutshell, you are writing a package out of `{box}` modules, resembling Python's packaging system, and its logic and interface, it takes versioning seriously, and you can lock the dependency structure of `box-bale` modules.
 :::
 
-`{baler}` is made to give `{box}` modules a chance to be a package, the way Python packages are. I also contributed to `{box}` itself a few, if not a lot. There, I proposed lazy imports through a `lazy()` call and plug the declared import within it. The idea comes from [PEP 810](https://peps.python.org/pep-0810/), which shipped in Python 3.15 in October 2026 with the `lazy` soft keyword. Since `box::use()` is an ordinary R function call, a keyword is not an option, so `lazy()` function call is the R adaptation. This is gonna be discussed later.
-
-These new features in `{box}` are not just something I want. They are necessary for me!
-
-![](spongebob-meme-i-need-it.gif){fig-alt="SpongeBob meme: I need it"}
-
-To get started, simply install `{baler}` binary by getting details [here](https://baler-dev.github.io/baler/installation.html) and install `{box}` by running `baler box install` command (try flag it with `--force` to dismiss the existing installed `{box}` package). 
+`{baler}` is made to give `{box}` modules a chance to be a package, the way Python packages are. To get started, simply install `{baler}` binary by getting details [here](https://baler-dev.github.io/baler/installation.html) and install `{box}` by running `baler box install` command (try flag it with `--force` to dismiss the existing installed `{box}` package). 
 
 # Making packages out of them
 
@@ -360,13 +354,9 @@ baler lock --update             # Re-resolves the dependency tree and updates th
 
 Commit `baler.lock` to version control, so everyone on the project gets the same dependency structure.
 
-![](attach-names.gif)
-
 # References {.unnumbered}
 
 -   Rudolph, K. `{box}`: Write Reusable, Composable and Modular R Code. Official documentation: <https://klmr.me/box/>. Source: <https://github.com/klmr/box>. The "Using compiled code" and "Testing modules" vignettes are the relevant ones for the last section.
 -   `{baler}` official documentation: <https://baler-dev.github.io/baler/>
--   PEP 810, Explicit lazy imports: <https://peps.python.org/pep-0810/>
 -   Roxygen2, Collation: <https://roxygen2.r-lib.org/articles/collate.html>
 -   Marie, J. Ways to import R packages: <https://joshuamarie.com/posts/06-load-pkg/>
--   Marie, J., Bagnol, J. Box: Alternative Module System in R 2e: <https://modules-in-r.joshuamarie.com/>

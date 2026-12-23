@@ -11,7 +11,7 @@ format:
         toc: true
         toc-float: true
         toc-depth: 3
-        number-sections: true
+        number-sections: false
         code-fold: false
         code-tools: false
         # theme: default

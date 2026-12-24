@@ -316,15 +316,19 @@ There are a few ways to install a `box-bale` module. To begin with, let me provi
     baler install --path . --install-deps
     ```
 
-2.  How installing a module directly from a GitHub repo works is what I intended initially when making `{carrier}`. Pass it down with `--git` and some little options where those modules you wanted to install lived, otherwise the argument you supplied will be the root directory of that repo. 
+2.  How installing a module directly from a GitHub repo works is what I intended initially when making [carrier](https://github.com/joshuamarie/carrier). Pass it down with `--git` and some little options^[see [details](https://baler-dev.github.io/baler/reference/cli.html#module-installation)], otherwise the argument you supplied will be the root directory of that repo. 
 
     ``` bash
-    baler install --git <GitHub URL> 
-    baler install --git <GitHub URL> --branch <Git Branch>
-    baler install --git <GitHub URL> --tag <GitHub tag>
-    baler install --git <GitHub URL> --module-dir <dir>
-    baler install --git <GitHub URL> --module-dir <dir> --tag <GitHub tag>
+    baler install --git <URL> 
+    baler install --git <URL> --branch <Git Branch>
+    baler install --git <URL> --tag <GitHub tag>
+    baler install --git <URL> --module-dir <dir>
+    baler install --git <URL> --module-dir <dir> --tag <tag>
     ```
+
+    ::: {.callout-note collapse="true"}
+    *Insert the GitHub/GitLab URL to `<URL>`*
+    :::
 
 3.  When you flag it with `--url` instead, the link is directed where the archived `box-bale` modules lived. This option is added intentionally to allow archived sources to be retrieved. 
 
@@ -354,11 +358,11 @@ baler lock --with-rver          # Also records the R version
 baler lock --update             # Re-resolves the dependency tree and updates the lockfile
 ```
 
-Commit `baler.lock` to version control, so everyone on the project gets the same dependency structure.
+If version controlled by GitHub/GitLab, then commit and push `baler.lock` to the repo, so everyone on the project gets the same dependency structure.
 
 # References {.unnumbered}
 
--   Rudolph, K. `{box}`: Write Reusable, Composable and Modular R Code. Official documentation: <https://klmr.me/box/>. Source: <https://github.com/klmr/box>. The "Using compiled code" and "Testing modules" vignettes are the relevant ones for the last section.
+-   Rudolph, K. `{box}`: Write Reusable, Composable and Modular R Code. Official documentation: <https://klmr.me/box/>. Source: <https://github.com/klmr/box>. 
 
 -   `{baler}` official documentation: <https://baler-dev.github.io/baler/>
 

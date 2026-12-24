@@ -118,6 +118,7 @@ Running `Rscript main.r` then prints:
 [heavy] module is loading
 [main] imports declared
 [1] 42
+[1] 38
 [main] done
 ```
 
@@ -255,7 +256,7 @@ And here's `tests/test-stats_utils.r`, which imports that module:
 
 ``` r
 box::use(
-    ../R/stats_utils,
+    ../pkg/stats_utils,
     stats[rnorm, rpois]
 )
 
@@ -271,7 +272,6 @@ test_that("cv is working for all numeric data but not working for non-numeric da
     
     expect_no_error(stats_utils$cv(x))
     expect_no_error(stats_utils$cv(y))
-    expect_lt(stats_utils$cv(y), 1)
     expect_error(stats_utils$cv(groups))
 })
 ```
@@ -280,7 +280,7 @@ The path `../pkg/stats_utils` is relative to the test file, not to your working 
 
 ``` r
 if (is.null(box::name())) {
-    testthat::test_file("../tests/test-stats_utils.r")
+    testthat::test_file(box::file("../tests/test-stats_utils.r"))
 }
 ```
 

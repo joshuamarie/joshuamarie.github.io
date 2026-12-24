@@ -8,6 +8,7 @@ image: "image.png"
 categories: [R, box, programming, modules, packages]
 format:
     html:
+        reference-location: document
         toc: true
         toc-float: true
         toc-depth: 3
@@ -37,7 +38,6 @@ engine: knitr
 bibliography: references.bib
 csl: https://raw.githubusercontent.com/citation-style-language/styles/master/chicago-notes-bibliography.csl
 link-citations: true
-# fontsize: 12
 ---
 
 <!-- Under construction -->

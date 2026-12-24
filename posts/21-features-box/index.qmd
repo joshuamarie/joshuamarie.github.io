@@ -35,7 +35,7 @@ share:
     location: "before-body"
 engine: knitr
 bibliography: references.bib
-csl: https://www.zotero.org/styles/chicago-notes-bibliography
+csl: https://raw.githubusercontent.com/citation-style-language/styles/master/chicago-notes-bibliography.csl
 link-citations: true
 # fontsize: 12
 ---

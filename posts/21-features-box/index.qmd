@@ -44,7 +44,7 @@ link-citations: true
 
 This is originally part of the previous [post](../20-box-baler-package/index.qmd), explaining the features you can utilize when writing `{box}` modules. These are the features that could, in my opinion, will improve your perspective on actually writing modules with `{box}` [@rudolph_box]. 
 
-Take note that lazy imports is my proposal to `{box}` itself a few, adapting the idea from PEP 810 [@pep810], which shipped in Python 3.15 in October 2026 with the `lazy` soft keyword. through a `lazy()` call and plug the declared import within it. Since `box::use()` is an ordinary R function call, a keyword is not an option, so `lazy()` function call is the R adaptation. 
+Take note that lazy imports are not part of `{box}` yet. They are a feature I proposed to it, adapting the idea from PEP 810 [@pep810], which shipped in Python 3.15 in October 2026 with the `lazy` soft keyword. Since `box::use()` is an ordinary R function call, a new keyword is not an option. The R adaptation is a `lazy()` wrapper that you put around the import you want to defer.
 
 These features in `{box}` that I am going to discuss here are not just something I want. They are necessary for me!
 

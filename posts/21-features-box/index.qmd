@@ -34,13 +34,17 @@ share:
     mastodon: true
     location: "before-body"
 engine: knitr
+bibliography: references.bib
+csl: https://www.zotero.org/styles/chicago-notes-bibliography
+link-citations: true
+# fontsize: 12
 ---
 
 # Brief Introduction
 
-This is originally part of the previous [post](../20-box-baler-package/index.qmd), explaining the features you can utilize when writing `{box}` modules. These are the features that could, in my opinion, will improve your perspective on actually writing modules with `{box}`. 
+This is originally part of the previous [post](../20-box-baler-package/index.qmd), explaining the features you can utilize when writing `{box}` modules. These are the features that could, in my opinion, will improve your perspective on actually writing modules with `{box}` [@rudolph_box]. 
 
-Take note that lazy imports is my proposal to `{box}` itself a few, adapting the idea from [PEP 810](https://peps.python.org/pep-0810/), which shipped in Python 3.15 in October 2026 with the `lazy` soft keyword. through a `lazy()` call and plug the declared import within it. Since `box::use()` is an ordinary R function call, a keyword is not an option, so `lazy()` function call is the R adaptation. 
+Take note that lazy imports is my proposal to `{box}` itself a few, adapting the idea from PEP 810 [@pep810], which shipped in Python 3.15 in October 2026 with the `lazy` soft keyword. through a `lazy()` call and plug the declared import within it. Since `box::use()` is an ordinary R function call, a keyword is not an option, so `lazy()` function call is the R adaptation. 
 
 These features in `{box}` that I am going to discuss here are not just something I want. They are necessary for me!
 
@@ -60,7 +64,7 @@ box::use(
 )
 ```
 
-Here, the package `dplyr` and a local module `a` are only loaded when something from it is first accessed, while `tidyr` is loaded immediately. This is the same idea as the `lazy` soft keyword from [PEP 810](https://peps.python.org/pep-0810/), which Python 3.15 now ships. 
+Here, the package `dplyr` and a local module `a` are only loaded when something from it is first accessed, while `tidyr` is loaded immediately. This is the same idea as the `lazy` soft keyword from PEP 810, which Python 3.15 now ships [@pep810]. 
 
 ``` python
 lazy import json
@@ -68,7 +72,7 @@ lazy from numpy import random
 import os
 ```
 
-The prefix works on everything you can pass to `box::use()`: packages, local modules, submodules, and modules installed with `{baler}`.
+The prefix works on everything you can pass to `box::use()`: packages, local modules, submodules, and modules installed with `{baler}` [@baler_docs].
 
 ## Simple demonstration
 
@@ -211,7 +215,7 @@ package-proj/
     └── test-stats_utils.r
 ```
 
-The `helper-import.r` here is not exactly necessary, this file only contains the imports from `../pkg`, but its filename has `helper` prefix in it, which according to the `{testthat}` [documentation](https://testthat.r-lib.org/articles/special-files.html#helper-files), all files with `helper` are sourced throughout `tests/`. In other words, you don't have to declare an import for all the `test-` files one-by-one. 
+The `helper-import.r` here is not exactly necessary, this file only contains the imports from `../pkg`, but its filename has `helper` prefix in it, which according to the `{testthat}` documentation [@testthat_special], all files with `helper` are sourced throughout `tests/`. In other words, you don't have to declare an import for all the `test-` files one-by-one. 
 
 Our example module under test, `pkg/stats_utils.r`, exports a coefficient of variation. A module only sees base R by default, so `sd()` has to be imported from `{stats}`. Here's the following code: 
 
@@ -267,6 +271,7 @@ test_that("cv is working for all numeric data but not working for non-numeric da
     
     expect_no_error(stats_utils$cv(x))
     expect_no_error(stats_utils$cv(y))
+    expect_lt(stats_utils$cv(y), 1)
     expect_error(stats_utils$cv(groups))
 })
 ```
@@ -275,7 +280,7 @@ The path `../pkg/stats_utils` is relative to the test file, not to your working 
 
 ``` r
 if (is.null(box::name())) {
-    testthat::test_file("tests/test-stats_utils.r")
+    testthat::test_file("../tests/test-stats_utils.r")
 }
 ```
 
@@ -284,9 +289,3 @@ if (is.null(box::name())) {
 Right now, most IDEs don't have support for exposing the imports/attachments in `box::use()`, which would be astounding for increasing the productivity. Using `box::use()` without knowing what's inside the name you wanted to attach sucks at interactive analysis, and `library(pkg)` doesn't help either since it is just an equivalent to `box::use(pkg[...])`. This extension is called [{boxpletion}](https://github.com/baler-dev/boxpletion), where all the names you wanted to import or attach by `[]` are exposed *without* executing the code. 
 
 ![](attach-names.gif)
-
-# References {.unnumbered}
-
--   Rudolph, K. `{box}`: Write Reusable, Composable and Modular R Code. Official documentation: <https://klmr.me/box/>. Source: <https://github.com/klmr/box>. The "Using compiled code" and "Testing modules" vignettes are the relevant ones for the last section.
--   `{baler}` official documentation: <https://baler-dev.github.io/baler/>
--   PEP 810, Explicit lazy imports: <https://peps.python.org/pep-0810/>
